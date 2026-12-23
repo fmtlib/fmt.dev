@@ -1260,7 +1260,7 @@ fmt::print(fmt::runtime("{:d}"), "I am not a number");
 </div>
 <h3 id="type-erasure">Type Erasure</h3>
 <p>You can create your own formatting function with compile-time checks and
-small binary footprint, for example (<a href="https://godbolt.org/z/b9Pbasvzc">run</a>):</p>
+small binary footprint, for example (<a href="https://godbolt.org/z/9j888fGKh">run</a>):</p>
 <pre><code class="language-c++">#include &lt;fmt/format.h&gt;
 
 void vlog(const char* file, int line,
@@ -1271,7 +1271,7 @@ void vlog(const char* file, int line,
 template &lt;typename... T&gt;
 void log(const char* file, int line,
          fmt::format_string&lt;T...&gt; fmt, T&amp;&amp;... args) {
-  vlog(file, line, fmt, fmt::make_format_args(args...));
+  vlog(file, line, fmt.get(), fmt::make_format_args(args...));
 }
 
 #define MY_LOG(fmt, ...) log(__FILE__, __LINE__, fmt, __VA_ARGS__)
