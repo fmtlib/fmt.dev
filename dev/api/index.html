@@ -696,6 +696,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#struct-formatting" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Struct Formatting
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#compile-time-support" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -899,6 +910,7 @@
 <li><a href="#chrono-api"><code>fmt/chrono.h</code></a>: date and time formatting</li>
 <li><a href="#std-api"><code>fmt/std.h</code></a>: formatters for standard library types</li>
 <li><a href="#enum-api"><code>fmt/enum.h</code></a>: formatting of annotated enums</li>
+<li><a href="#struct-api"><code>fmt/struct.h</code></a>: formatting of annotated structs</li>
 <li><a href="#compile-api"><code>fmt/compile.h</code></a>: format string compilation</li>
 <li><a href="#color-api"><code>fmt/color.h</code></a>: terminal colors and text styles</li>
 <li><a href="#os-api"><code>fmt/os.h</code></a>: system APIs</li>
@@ -1827,6 +1839,41 @@ It can also be defined by the user to disable the use of reflection.</p>
 <p>When {fmt} is built as a module, reflection support is detected when the module
 itself is compiled, so this API is only available to importers if the module was
 built with reflection enabled.</p>
+<p><a id="struct-api"></a></p>
+<h2 id="struct-formatting">Struct Formatting</h2>
+<p><code>fmt/struct.h</code> provides formatting of classes annotated with
+<code>fmt::as_members</code>. Such a class is formatted as its name followed by its
+non-static data members and their values in braces:</p>
+<pre class="highlight"><code>#include &lt;fmt/struct.h&gt;
+
+struct [[=fmt::as_members]] point { int x; int y; };
+
+fmt::print("{}", point{1, 2});
+// Output: point{x: 1, y: 2}</code></pre>
+<p>This representation is intended for debugging and logging, not for parsing or
+serialization: its details, such as the names of template specializations, may
+vary between compilers and {fmt} versions. It is also deliberately basic: output
+meant for end users typically needs finer control over which members are shown,
+their order and how each is formatted, which is better served by a <code>formatter</code>
+specialization, see <a href="#udt">Formatting User-Defined Types</a>.</p>
+<p>Members are formatted like elements of a tuple, i.e. using the debug format if
+they support it, so strings and characters are quoted and escaped:</p>
+<pre class="highlight"><code>struct [[=fmt::as_members]] person { std::string name; int age; };
+
+fmt::print("{}", person{"Ann", 42});
+// Output: person{name: "Ann", age: 42}</code></pre>
+<p>All non-static data members are included regardless of their access, except
+unnamed bit-fields. Members of base classes are not included. A class is only
+formattable if all its members are, so formatting a member that is a range, for
+example, requires including <code>fmt/ranges.h</code>. The name of a template
+specialization is an implementation-defined representation of the type, such as
+<code>box&lt;int&gt;</code>.</p>
+<p>The format specification of the whole struct consists of fill, alignment and
+width only:</p>
+<pre class="highlight"><code>fmt::print("[{:&gt;20}]", point{1, 2});
+// Output: [   point{x: 1, y: 2}]</code></pre>
+<p>Like <code>fmt::as_identifiers</code>, this requires C++26 reflection and annotations
+(see <a href="#enum-api">Enum Formatting</a>) and is only available for <code>char</code>.</p>
 <p><a id="compile-api"></a></p>
 <h2 id="compile-time-support">Compile-Time Support</h2>
 <p><code>fmt/compile.h</code> provides format string compilation and compile-time
